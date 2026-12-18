@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ABC Fun Land</title>
+<meta name="claude:search" content="A cute phonics website for children aged 5 to 7. Each letter has a sound button, picture vocabulary words, a sound-matching activity and a build-the-word activity, plus an alphabet sound game with stars. Bright, colourful, tap-friendly.">
+<style>
+:root{--bg:#fff7e0;--card:#fff;--ink:#3b2f5c;--pink:#ff6fa5;--blue:#4cb5ff;--green:#5fd068;--yellow:#ffcf3f;--purple:#a77bff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2347;--card:#3b3263;--ink:#fff7e0}}
+:root[data-theme="dark"]{--bg:#2a2347;--card:#3b3263;--ink:#fff7e0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;text-align:center}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{margin:6px 0;font-size:2rem;color:var(--pink)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.big{background:var(--purple);color:#fff;font-size:1.3rem;padding:14px 22px;border-radius:30px;box-shadow:0 5px 0 rgba(0,0,0,.2);margin:8px 4px}
+.big:active,.tile:active,.w:active{transform:translateY(3px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px;margin-top:14px}
+.l{aspect-ratio:1;border-radius:20px;font-size:1.7rem;font-weight:800;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.back{float:left;background:var(--card);padding:8px 14px;border-radius:20px;font-size:1rem}
+.hero{font-size:6rem;font-weight:800;line-height:1;margin:10px 0}
+.words{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.w{background:var(--card);border-radius:20px;padding:10px 14px;min-width:100px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.w span{display:block;font-size:2.6rem}.w b{font-size:1.2rem}
+.box{background:var(--card);border-radius:24px;padding:14px;margin:16px 0;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.box h2{margin:0 0 8px;font-size:1.3rem}
+.opt{background:var(--bg);border-radius:18px;font-size:3rem;padding:8px 14px;margin:4px}
+.tile{background:var(--yellow);color:#3b2f5c;font-size:2rem;font-weight:800;width:56px;height:56px;border-radius:14px;margin:4px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.slot{display:inline-block;width:52px;height:56px;border-bottom:4px dashed var(--purple);font-size:2rem;font-weight:800;margin:4px}
+.msg{min-height:2em;font-size:1.3rem;font-weight:700}
+.shake{animation:s .3s}@keyframes s{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:p .5s}@keyframes p{50%{transform:scale(1.3) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
+.bal{width:84px;height:100px;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;font-size:2.4rem;font-weight:800;color:#fff;margin:6px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+</style></head><body><main id="app"></main>
+<script>
+const RAW="a:ant 🐜,alligator 🐊,apple 🍎;b:banana 🍌,book 📖,ball ⚽;c:cat 🐱,cap 🧢,cup 🥤;d:dog 🐶,door 🚪,duck 🦆;e:elephant 🐘,elf 🧝,egg 🥚;f:fish 🐟,foot 🦶,face 😀;g:goat 🐐,girl 👧,green 🟢;h:hen 🐔,hand ✋,hat 🎩;i:igloo 🧊,ink 🖋️,iguana 🦎;j:jet ✈️,jacket 🧥,juice 🧃;k:king 🤴,key 🔑,kite 🪁;l:lemon 🍋,lion 🦁,leaf 🍃;m:monkey 🐵,mango 🥭,mouse 🐭;n:nurse 👩‍⚕️,nine 9️⃣,noodles 🍜;o:ox 🐂,otter 🦦,octopus 🐙;p:panda 🐼,pen 🖊️,pig 🐷;q:question ❓,quilt 🛏️,queen 👸;r:rose 🌹,ruler 📏,rat 🐀;s:spider 🕷️,star ⭐,sun ☀️;t:tiger 🐯,teacher 👩‍🏫,table 🍽️;u:underwear 🩲,up ⬆️,umbrella ☂️;v:vase 🏺,violin 🎻,van 🚐;w:window 🪟,watch ⌚,waiter 🤵;x:xray 🩻,fox 🦊,box 📦;y:yellow 💛,yak 🦬,yam 🍠;z:zoo 🏞️,zipper 🤐,zebra 🦓";
+const SND={a:"ah",b:"buh",c:"kuh",d:"duh",e:"eh",f:"fff",g:"guh",h:"huh",i:"ih",j:"juh",k:"kuh",l:"lll",m:"mmm",n:"nnn",o:"aw",p:"puh",q:"kwuh",r:"rrr",s:"sss",t:"tuh",u:"uh",v:"vvv",w:"wuh",x:"ks",y:"yuh",z:"zzz"};
+const D={};RAW.split(";").forEach(s=>{const[k,v]=s.split(":");D[k]=v.split(",").map(x=>{const i=x.indexOf(" ");return{w:x.slice(0,i),e:x.slice(i+1)}})});
+const L=Object.keys(D),COL=["#ff6fa5","#4cb5ff","#5fd068","#ff9a3c","#a77bff","#f2b705"];
+const app=document.getElementById("app");
+let stars=0,B=null;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+function say(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=r||.7;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+function sayL(c){say(c==="a"?"ah":SND[c],.6)}
+function sayW(w){say(w,.6)}
+function home(){
+ app.innerHTML=`<h1>🌈 ABC Fun Land 🌈</h1><p>Tap a letter to play!</p>
+ <button class="big" style="background:var(--pink)" onclick="games()">🎮 Games</button>
+ <div class="grid">${L.map((c,i)=>`<button class="l" style="background:${COL[i%6]}" onclick="letter('${c}')">${c.toUpperCase()}${c}</button>`).join("")}</div>`;
+}
+function letter(c){
+ const ws=D[c];
+ app.innerHTML=`<button class="back" onclick="home()">⬅ Home</button><div class="hero" style="color:${COL[L.indexOf(c)%6]}">${c.toUpperCase()}${c}</div>
+ <button class="big" onclick="sayL('${c}')">🔊 Sound: /${SND[c]}/</button>
+ <div class="box"><h2>Tap & say the words</h2><div class="words">${ws.map(o=>`<button class="w" onclick="sayW('${o.w}')"><span>${o.e}</span><b>${o.w}</b></button>`).join("")}</div></div>
+ <div class="box" id="a1"></div><div class="box" id="a2"></div>`;
+ pick(c);build(c);
+}
+function pick(c){
+ const right=rnd(D[c]),others=L.filter(x=>x!==c),opts=shuf([right,rnd(D[rnd(others)]),rnd(D[rnd(others)])]);
+ const el=document.getElementById("a1");
+ el.innerHTML=`<h2>🎯 Which one has the /${SND[c]}/ sound?</h2><button class="big" onclick="sayL('${c}')">🔊 Listen</button><div>${opts.map((o,i)=>`<button class="opt" id="o${i}">${o.e}</button>`).join("")}</div><div class="msg" id="m1"></div>`;
+ opts.forEach((o,i)=>document.getElementById("o"+i).onclick=e=>{
+  const m=document.getElementById("m1");
+  if(D[c].includes(o)){m.textContent="⭐ Yes! "+o.w+"!";e.target.classList.add("pop");sayW(o.w);stars++;setTimeout(()=>pick(c),1800)}
+  else{m.textContent="Try again! 💪";e.target.classList.add("shake");setTimeout(()=>e.target.classList.remove("shake"),400)}
+ });
+}
+function build(c,k=0){
+ const o=D[c][k],w=o.w;
+ B={w,n:0,c,k};
+ const el=document.getElementById("a2");
+ el.innerHTML=`<h2>🔤 Build the word ${o.e}</h2><p style="margin:0">Word ${k+1} of ${D[c].length}</p><div id="sl">${[...w].map(()=>`<span class="slot"></span>`).join("")}</div>
+ <div>${shuf([...w].map((ch,i)=>({ch,i}))).map(t=>`<button class="tile" id="t${t.i}" onclick="tile(${t.i})">${t.ch}</button>`).join("")}</div><div class="msg" id="m2">Tap the letters in order. Sound them out!</div>`;
+}
+function tile(i){
+ const w=B.w,m=document.getElementById("m2"),b=document.getElementById("t"+i);
+ if(w[i]===w[B.n]&&!b.dataset.d){
+  b.dataset.d=1;b.style.visibility="hidden";
+  document.querySelectorAll("#sl .slot")[B.n].textContent=w[B.n];sayL(w[B.n]);B.n++;
+  if(B.n===w.length){m.textContent="🎉 "+w+"!";stars++;setTimeout(()=>sayW(w),700);setTimeout(()=>build(B.c,(B.k+1)%D[B.c].length),2500)}
+ }else{b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400)}
+}
+let G;
+function game(){G={r:0,s:0};round()}
+function round(){
+ if(G.r>=10){app.innerHTML=`<h1>🏆 Great job!</h1><div class="hero">${"⭐".repeat(Math.max(1,Math.round(G.s/2)))}</div><p>You got ${G.s} out of 10!</p><button class="big" onclick="game()">Play again</button><button class="big" style="background:var(--blue)" onclick="home()">Home</button>`;say("Great job!");return}
+ const c=rnd(L),opts=shuf([c,...shuf(L.filter(x=>x!==c)).slice(0,3)]);G.c=c;G.t=0;
+ app.innerHTML=`<button class="back" onclick="games()">⬅ Games</button><h1>👂 Sound Game</h1><p>Round ${G.r+1} of 10 · ⭐ ${G.s}</p>
+ <button class="big" style="background:var(--pink)" onclick="sayL('${c}')">🔊 Hear the sound</button><p>Which letter makes this sound?</p>
+ <div>${opts.map(x=>`<button class="tile" style="width:80px;height:80px;font-size:2.6rem;background:${rnd(COL)}" onclick="ans('${x}',this)">${x}</button>`).join("")}</div><div class="msg" id="mg"></div>`;
+ setTimeout(()=>sayL(c),300);
+}
+function ans(x,b){
+ const m=document.getElementById("mg");
+ if(x===G.c){if(!G.t)G.s++;m.textContent="🎉 Yes! "+x.toUpperCase()+" for "+rnd(D[x]).w+"!";say(x+", "+D[x][0].w,.7);G.r++;setTimeout(round,2200)}
+ else{G.t=1;m.textContent="Listen again 👂";b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400);sayL(G.c)}
+}
+function games(){app.innerHTML=`<button class="back" onclick="home()">⬅ Home</button><h1>🎮 Games</h1>
+<button class="big" style="background:var(--pink)" onclick="game()">👂 Sound Game</button><br>
+<button class="big" style="background:var(--blue)" onclick="find()">🔍 Find the Letter</button><br>
+<button class="big" style="background:var(--green)" onclick="balloons()">🎈 Balloon Pop</button><br>
+<button class="big" style="background:var(--yellow);color:#3b2f5c" onclick="memory()">🃏 Memory Match</button>`}
+function fin(s,n,fn){app.innerHTML=`<h1>🏆 Great job!</h1><div class="hero">${"⭐".repeat(Math.max(1,Math.round(s/n*5)))}</div><p>${s} out of ${n}!</p><button class="big" onclick="${fn}()">Play again</button><button class="big" style="background:var(--blue)" onclick="games()">Games</button>`;say("Great job!")}
+let F;
+function find(){F={r:0,s:0};findR()}
+function findR(){
+ if(F.r>=8)return fin(F.s,8,"find");
+ const c=rnd(L),opts=shuf([c,...shuf(L.filter(x=>x!==c)).slice(0,8)]);F.c=c;F.t=0;
+ app.innerHTML=`<button class="back" onclick="games()">⬅ Games</button><h1>🔍 Find the Letter</h1><p>Round ${F.r+1} of 8 · find the big letter for</p><div class="hero" style="color:var(--pink)">${c}</div><button class="big" onclick="sayL('${c}')">🔊 Sound</button>
+ <div class="grid" style="grid-template-columns:repeat(3,80px);justify-content:center">${opts.map(x=>`<button class="l" style="background:${rnd(COL)}" onclick="fa('${x}',this)">${x.toUpperCase()}</button>`).join("")}</div><div class="msg" id="mf"></div>`;
+}
+function fa(x,b){const m=document.getElementById("mf");
+ if(x===F.c){if(!F.t)F.s++;m.textContent="🎉 Found it!";sayL(x);F.r++;setTimeout(findR,1600)}
+ else{F.t=1;m.textContent="Look again 👀";b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400)}}
+let Bl;
+function balloons(){Bl={r:0,s:0};balR()}
+function balR(){
+ if(Bl.r>=8)return fin(Bl.s,8,"balloons");
+ const c=rnd(L),o=rnd(D[c]),opts=shuf([c,...shuf(L.filter(x=>x!==c)).slice(0,3)]);Bl.c=c;Bl.t=0;
+ app.innerHTML=`<button class="back" onclick="games()">⬅ Games</button><h1>🎈 Balloon Pop</h1><p>Round ${Bl.r+1} of 8</p><div class="hero" style="font-size:5rem">${o.e}</div><b style="font-size:1.6rem">${o.w}</b><br><button class="big" onclick="sayW('${o.w}')">🔊 Hear it</button><p>Pop the first letter!</p>
+ <div>${opts.map(x=>`<button class="bal" style="background:${rnd(COL)}" onclick="bp('${x}',this)">${x.toUpperCase()}</button>`).join("")}</div><div class="msg" id="mb"></div>`;setTimeout(()=>sayW(o.w),300);
+}
+function bp(x,b){const m=document.getElementById("mb");
+ if(x===Bl.c){if(!Bl.t)Bl.s++;b.classList.add("pop");m.textContent="💥 Pop! "+x.toUpperCase()+"!";sayL(x);Bl.r++;setTimeout(balR,1600)}
+ else{Bl.t=1;m.textContent="Try another balloon 🎈";b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400)}}
+let M;
+function memory(){const cs=shuf(L).slice(0,6);M={cards:shuf(cs.flatMap(c=>[{c,t:c.toUpperCase()},{c,t:c}])),open:[],done:0,moves:0,lock:0};
+ app.innerHTML=`<button class="back" onclick="games()">⬅ Games</button><h1>🃏 Memory Match</h1><p>Match big and little letters!</p><div class="grid" style="grid-template-columns:repeat(4,1fr)">${M.cards.map((k,i)=>`<button class="l" id="k${i}" style="background:var(--purple)" onclick="flip(${i})">❓</button>`).join("")}</div><div class="msg" id="mm"></div>`}
+function flip(i){
+ const k=M.cards[i],b=document.getElementById("k"+i);
+ if(M.lock||b.dataset.f)return;
+ b.dataset.f=1;b.textContent=k.t;b.style.background="var(--blue)";M.open.push(i);
+ if(M.open.length<2)return;
+ const[x,y]=M.open.map(j=>M.cards[j]),op=M.open;M.moves++;
+ if(x.c===y.c){sayL(x.c);op.forEach(j=>document.getElementById("k"+j).style.background="var(--green)");M.open=[];
+  if(++M.done===6){document.getElementById("mm").innerHTML="🎉 You did it in "+M.moves+" tries!<br><button class='big' onclick='memory()'>Play again</button>";say("You did it!")}}
+ else{M.lock=1;setTimeout(()=>{op.forEach(j=>{const e=document.getElementById("k"+j);delete e.dataset.f;e.textContent="❓";e.style.background="var(--purple)"});M.open=[];M.lock=0},900)}
+}
+home();
+</script></body></html>
